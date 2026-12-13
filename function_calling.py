@@ -4,6 +4,7 @@ import requests
 import openai
 from dotenv import load_dotenv, find_dotenv
 from openai import OpenAI
+import math
 
 client = OpenAI()
 load_dotenv(find_dotenv())
@@ -19,7 +20,7 @@ messages = [
     If the search fails or returns nothing, say so honestly, and don't guess.\
     If the user requests courses but does not specify a product, ask them for the product.\
     """},
-    {"role": "user", "content": "If I study 2.5 hours everyday, how many hours will I study in total?"}
+    {"role": "user", "content": "Find beginner Power BI courses and calculate my total study hours if I study 2.5 hours daily for 10 days."}
 ]
 tools = [ 
     {
@@ -106,6 +107,18 @@ def search_courses(product, role=None, level=None):
         results.append({"title": title, "url": url})
     return str(results)
 def calculate_study_time(hours_per_day, days):
+    if isinstance(hours_per_day, bool) or isinstance(days, bool):
+        return("Boolean values are not allowed.")
+    if not isinstance(hours_per_day, (int, float)):
+        return("Hours per day must be a number.")
+    if not isinstance(days, int):
+        return("Days must be an integer.")
+    if not math.isfinite(hours_per_day):
+        return("Hours per day must be a finite number.")
+    if hours_per_day <= 0 or hours_per_day > 24:
+        return("Hours per day must be greater than 0 and at most 24.")
+    if days <= 0:
+        return("Days must be greater than zero.")
     total_hours = (hours_per_day * days)
     return(str(total_hours))
 
